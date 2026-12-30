@@ -1,0 +1,331 @@
+<div
+  class="app-shell"
+  [attr.data-theme]="theme()"
+  [class.dragging]="dragging()"
+  [style]="activeCustomStyles()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="dragging.set(false)"
+  (drop)="onDrop($event)"
+>
+@if (!bookSource()) {
+  <div class="landing">
+    <header class="landing-header">
+      <div class="brand-pill">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">NGX-EPUB-READER</span>
+      </div>
+
+      <div class="theme-switcher" role="group" aria-label="Choose starting theme">
+        <button
+          type="button"
+          class="theme-pill"
+          [class.active]="theme() === 'light'"
+          (click)="theme.set('light')"
+        >Light</button>
+        <button
+          type="button"
+          class="theme-pill"
+          [class.active]="theme() === 'sepia'"
+          (click)="theme.set('sepia')"
+        >Sepia</button>
+        <button
+          type="button"
+          class="theme-pill"
+          [class.active]="theme() === 'dark'"
+          (click)="theme.set('dark')"
+        >Dark</button>
+      </div>
+    </header>
+
+    <main class="landing-grid">
+      <section class="hero-card">
+        <div class="status-chip">
+          <span class="status-dot" aria-hidden="true"></span>
+          v1.0 · Angular 18+ · SSR-safe
+        </div>
+
+        <h1 class="hero-title">A calm, snappy EPUB reader for Angular.</h1>
+        <p class="hero-subtitle">
+          Signal-based core with zero CSS dependencies, paired with a skinnable UI
+          powered by pure CSS custom properties.
+        </p>
+
+        <div class="cta-row">
+          <button type="button" class="btn-accent" (click)="openSampleBook()">
+            Open Sample Book
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <label for="epub-file" class="btn-surface">
+            Upload EPUB
+          </label>
+          <input
+            id="epub-file"
+            type="file"
+            accept=".epub"
+            (change)="onFileSelected($event)"
+            hidden
+          />
+        </div>
+
+        <p class="drop-note">
+          Or drag and drop any <code>.epub</code> file onto this window.
+        </p>
+      </section>
+
+      <section class="side-stack" aria-label="Highlights">
+        <div class="mini-card highlight-card">
+          <div class="mini-top">
+            <span class="mini-label">Core Engine</span>
+            <span class="mini-badge">SSR-Safe</span>
+          </div>
+          <div class="mini-value">Signals + epub.js</div>
+          <p class="mini-desc">Dynamic browser-only imports with <code>afterNextRender()</code>.</p>
+        </div>
+
+        <div class="dark-metrics-row">
+          <div class="metric-card">
+            <span class="metric-label">Search Engine</span>
+            <strong class="metric-value">Instant</strong>
+            <span class="metric-sub">CSS Highlight API</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Reopen State</span>
+            <strong class="metric-value">Cached</strong>
+            <span class="metric-sub">CFIs &amp; locations</span>
+          </div>
+        </div>
+
+        <div class="feature-list">
+          <div class="feature-row active-row">
+            <span class="feature-icon" aria-hidden="true">✦</span>
+            <div class="feature-copy">
+              <strong>Highlights &amp; Underlines</strong>
+              <span>Crisp bottom lines that reflow with font size</span>
+            </div>
+          </div>
+          <div class="feature-row">
+            <span class="feature-icon" aria-hidden="true">≡</span>
+            <div class="feature-copy">
+              <strong>Chapters &amp; Bookmarks</strong>
+              <span>Nested TOC with persisted reading spots</span>
+            </div>
+          </div>
+          <div class="feature-row">
+            <span class="feature-icon" aria-hidden="true">Aa</span>
+            <div class="feature-copy">
+              <strong>Theme &amp; Typography</strong>
+              <span>Light, Sepia, Dark · font family &amp; line height</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+} @else {
+  <div class="reader-skin">
+    <epub-reader
+      class="reader-full"
+      [src]="bookSource()!"
+      [config]="readerConfig()"
+      [(theme)]="theme"
+      [(fontSize)]="fontSize"
+      [(fontFamily)]="fontFamily"
+      [(lineHeight)]="lineHeight"
+      [(highlightColor)]="highlightColor"
+      [(underlineColor)]="underlineColor"
+      [(bookmarks)]="bookmarks"
+      (bookReady)="onBookReady($event)"
+      (locationsReady)="onLocationsReady($event)"
+      (annotationsChange)="onAnnotationsChange($event)"
+      (bookmarkAdded)="persistBookmarks()"
+      (bookmarkRemoved)="persistBookmarks()"
+      (progressChange)="currentProgress.set($event)"
+      (activeChapterChange)="currentChapter.set($event)"
+      (annotationClicked)="onAnnotationClicked($event)"
+      (loadingChange)="isBookLoading.set($event)"
+    >
+      <div epubToolbarEnd class="toolbar-end-actions">
+        <button
+          type="button"
+          class="custom-theme-btn"
+          (click)="toggleFlow()"
+          [title]="flow() === 'paginated' ? 'Switch to continuous scroll' : 'Switch to paginated pages'"
+        >
+          {{ flow() === 'paginated' ? 'Scroll' : 'Pages' }}
+        </button>
+        <button
+          type="button"
+          class="custom-theme-btn"
+          (click)="customThemeOpen.set(!customThemeOpen())"
+          title="Create and apply a custom theme"
+        >
+          Custom Theme
+        </button>
+        <button
+          type="button"
+          class="change-book-btn"
+          (click)="reset()"
+          title="Close book and choose another"
+        >
+          Change Book
+        </button>
+      </div>
+    </epub-reader>
+
+    @if (customThemeOpen()) {
+      <div class="theme-builder-backdrop" (click)="customThemeOpen.set(false)">
+        <form
+          class="theme-builder-card"
+          (click)="$event.stopPropagation()"
+          (submit)="applyCustomTheme($event)"
+          aria-label="Custom theme builder"
+        >
+          <div class="tb-header">
+            <h3>Custom Theme</h3>
+            <button
+              type="button"
+              class="tb-close"
+              (click)="customThemeOpen.set(false)"
+              aria-label="Close custom theme builder"
+            >✕</button>
+          </div>
+
+          <label class="tb-field">
+            <span>Theme Name</span>
+            <input
+              type="text"
+              [value]="draftThemeName()"
+              (input)="draftThemeName.set($any($event.target).value)"
+              placeholder="e.g. ocean"
+              required
+            />
+          </label>
+
+          <div class="tb-grid">
+            <label class="tb-field">
+              <span>Background</span>
+              <div class="tb-color-row">
+                <input
+                  type="color"
+                  [value]="draftBg()"
+                  (input)="draftBg.set($any($event.target).value)"
+                />
+                <input
+                  type="text"
+                  [value]="draftBg()"
+                  (input)="draftBg.set($any($event.target).value)"
+                />
+              </div>
+            </label>
+
+            <label class="tb-field">
+              <span>Text</span>
+              <div class="tb-color-row">
+                <input
+                  type="color"
+                  [value]="draftText()"
+                  (input)="draftText.set($any($event.target).value)"
+                />
+                <input
+                  type="text"
+                  [value]="draftText()"
+                  (input)="draftText.set($any($event.target).value)"
+                />
+              </div>
+            </label>
+
+            <label class="tb-field">
+              <span>Headings</span>
+              <div class="tb-color-row">
+                <input
+                  type="color"
+                  [value]="draftHeading()"
+                  (input)="draftHeading.set($any($event.target).value)"
+                />
+                <input
+                  type="text"
+                  [value]="draftHeading()"
+                  (input)="draftHeading.set($any($event.target).value)"
+                />
+              </div>
+            </label>
+
+            <label class="tb-field">
+              <span>Links / Accent</span>
+              <div class="tb-color-row">
+                <input
+                  type="color"
+                  [value]="draftLink()"
+                  (input)="draftLink.set($any($event.target).value)"
+                />
+                <input
+                  type="text"
+                  [value]="draftLink()"
+                  (input)="draftLink.set($any($event.target).value)"
+                />
+              </div>
+            </label>
+
+            <label class="tb-field">
+              <span>Highlight</span>
+              <div class="tb-color-row">
+                <input
+                  type="color"
+                  [value]="draftHighlight()"
+                  (input)="draftHighlight.set($any($event.target).value)"
+                />
+                <input
+                  type="text"
+                  [value]="draftHighlight()"
+                  (input)="draftHighlight.set($any($event.target).value)"
+                />
+              </div>
+            </label>
+
+            <label class="tb-field">
+              <span>Underline</span>
+              <div class="tb-color-row">
+                <input
+                  type="color"
+                  [value]="draftUnderline()"
+                  (input)="draftUnderline.set($any($event.target).value)"
+                />
+                <input
+                  type="text"
+                  [value]="draftUnderline()"
+                  (input)="draftUnderline.set($any($event.target).value)"
+                />
+              </div>
+            </label>
+          </div>
+
+          <div
+            class="tb-preview"
+            [style.background]="draftBg()"
+            [style.color]="draftText()"
+          >
+            <strong [style.color]="draftHeading()">Preview Heading</strong>
+            <p>
+              Sample
+              <span [style.background]="draftHighlight() + '66'" style="padding: 0 2px; border-radius: 3px;">highlight</span>,
+              <span [style.border-bottom]="'2px solid ' + draftUnderline()">underline</span>,
+              and a
+              <span [style.color]="draftLink()" style="text-decoration: underline;">clickable link</span>.
+            </p>
+          </div>
+
+          <div class="tb-actions">
+            <button
+              type="button"
+              class="tb-btn-ghost"
+              (click)="customThemeOpen.set(false)"
+            >Cancel</button>
+            <button type="submit" class="tb-btn-apply">Apply Theme</button>
+          </div>
+        </form>
+      </div>
+    }
+  </div>
+}
+</div>

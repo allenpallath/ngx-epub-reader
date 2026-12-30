@@ -1,0 +1,29 @@
+{
+  "name": "ngx-epub-reader",
+  "version": "1.0.0",
+  "description": "SSR-safe Angular EPUB reader library wrapping epub.js — signals, theming, typography, search, annotations, and optional zero-dependency UI component",
+  "license": "MIT",
+  "keywords": [
+    "angular",
+    "epub",
+    "ebook",
+    "reader",
+    "epubjs",
+    "ngx",
+    "epub-reader",
+    "epub-viewer",
+    "ssr",
+    "signals"
+  ],
+  "author": "Allen Thomas Pallath",
+  "peerDependencies": {
+    "@angular/common": ">=18.0.0",
+    "@angular/core": ">=18.0.0",
+    "epubjs": "^0.3.88",
+    "jszip": "^3.10.1"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false
+}
