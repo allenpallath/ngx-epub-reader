@@ -30,11 +30,11 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Build ngx-epub-reader (core + ui)
-        run: npx ng build ngx-epub-reader --configuration production
+      - name: Install published ngx-epub-reader
+        run: npm install --no-save --no-audit --no-fund ngx-epub-reader jszip
 
       - name: Build demo app
-        run: npx ng build demo --configuration production --base-href "/${{ github.event.repository.name }}/"
+        run: npx ng build demo --configuration pages --base-href "/${{ github.event.repository.name }}/"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

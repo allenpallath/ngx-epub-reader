@@ -3,8 +3,11 @@
 An SSR-safe Angular EPUB reader library wrapping [epub.js](https://github.com/futurepress/epub.js). Built for **Angular 18+** with standalone components, Signals, `afterNextRender()`, and an optional zero-dependency UI package styled with pure CSS custom properties and slot classes.
 
 [![npm version](https://img.shields.io/npm/v/ngx-epub-reader.svg)](https://www.npmjs.com/package/ngx-epub-reader)
+[![Live Demo](https://img.shields.io/badge/demo-live-brightgreen.svg)](https://allenpallath.github.io/ngx-epub-reader/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](projects/ngx-epub-reader/LICENSE)
 [![Angular](https://img.shields.io/badge/Angular-18%2B-dd0031.svg)](https://angular.dev)
+
+**[Try the Live Demo →](https://allenpallath.github.io/ngx-epub-reader/)**
 
 ---
 
